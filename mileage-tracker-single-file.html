@@ -230,7 +230,7 @@
                     <label>Type of Trip</label>
                     <select id="tripType" required>
                         <option value="">Select type...</option>
-                        <option value="Home to Jay St.">Home to Jay St.</option>
+                        <option value="Home to Jay and Back">Home to Jay and Back</option>
                         <option value="Other">Other</option>
                     </select>
                 </div>
@@ -267,13 +267,13 @@
         // Set today's date as default
         document.getElementById('tripDate').valueAsDate = new Date();
         
-        // Auto-calculate ending odometer for "Home to Jay St." trips
+        // Auto-calculate ending odometer for "Home to Jay and Back" trips
         function updateEndingOdometer() {
             const tripType = document.getElementById('tripType').value;
             const startMiles = parseFloat(document.getElementById('startMiles').value);
             
-            if (tripType === 'Home to Jay St.' && !isNaN(startMiles)) {
-                document.getElementById('endMiles').value = startMiles + 9;
+            if (tripType === 'Home to Jay and Back' && !isNaN(startMiles)) {
+                document.getElementById('endMiles').value = startMiles + 19;
             }
         }
         

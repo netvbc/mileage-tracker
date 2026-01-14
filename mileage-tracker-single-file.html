@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Mileage">
+    <meta name="theme-color" content="#2563eb">
+    <title>Mileage Tracker</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%23667eea' width='100' height='100'/%3E%3Ctext x='50' y='65' font-size='60' text-anchor='middle' fill='white'%3E🚗%3C/text%3E%3C/svg%3E">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            padding-bottom: 80px;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        button:active {
+            background: #5568d3;
+        }
+        
+        .secondary-btn {
+            background: #6b7280;
+            margin-top: 10px;
+        }
+        
+        .secondary-btn:active {
+            background: #4b5563;
+        }
+        
+        .trip-list {
+            margin-top: 20px;
+        }
+        
+        .trip-item {
+            background: #f9fafb;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .trip-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .trip-date {
+            font-weight: 600;
+            color: #1f2937;
+        }
+        
+        .trip-miles {
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .trip-details {
+            font-size: 14px;
+            color: #6b7280;
+        }
+        
+        .trip-purpose {
+            margin-top: 6px;
+            font-style: italic;
+            color: #374151;
+        }
+        
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+            margin-top: 4px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6b7280;
+        }
+        
+        h2 {
+            margin: 0;
+        }
+        
+        .export-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .export-btn {
+            width: auto;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚗 Mileage Tracker</h1>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">Total Trips</div>
+                <div class="stat-value" id="totalTrips">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Miles</div>
+                <div class="stat-value" id="totalMiles">0</div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2 style="margin-bottom: 20px; color: #1f2937;">Log New Trip</h2>
+            <form id="mileageForm">
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="tripDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Type of Trip</label>
+                    <select id="tripType" required>
+                        <option value="">Select type...</option>
+                        <option value="Home to Jay St.">Home to Jay St.</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Starting Odometer</label>
+                    <input type="number" id="startMiles" placeholder="e.g., 45000" step="0.1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Ending Odometer</label>
+                    <input type="number" id="endMiles" placeholder="e.g., 45025" step="0.1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Notes (Optional)</label>
+                    <textarea id="tripNotes" placeholder="e.g., Replaced water heater at Property 1"></textarea>
+                </div>
+                
+                <button type="submit">Save Trip</button>
+            </form>
+        </div>
+        
+        <div class="card">
+            <div class="export-row">
+                <h2 style="color: #1f2937;">Recent Trips</h2>
+                <button class="secondary-btn export-btn" onclick="exportData()">Export CSV</button>
+            </div>
+            <div id="tripList" class="trip-list"></div>
+        </div>
+    </div>
+
+    <script>
+        // Set today's date as default
+        document.getElementById('tripDate').valueAsDate = new Date();
+        
+        // Auto-calculate ending odometer for "Home to Jay St." trips
+        function updateEndingOdometer() {
+            const tripType = document.getElementById('tripType').value;
+            const startMiles = parseFloat(document.getElementById('startMiles').value);
+            
+            if (tripType === 'Home to Jay St.' && !isNaN(startMiles)) {
+                document.getElementById('endMiles').value = startMiles + 9;
+            }
+        }
+        
+        // Listen for changes to trip type
+        document.getElementById('tripType').addEventListener('change', updateEndingOdometer);
+        
+        // Listen for changes to starting odometer
+        document.getElementById('startMiles').addEventListener('input', updateEndingOdometer);
+        
+        // Load trips from localStorage
+        function loadTrips() {
+            const trips = JSON.parse(localStorage.getItem('mileageTrips') || '[]');
+            return trips.sort((a, b) => new Date(b.date) - new Date(a.date));
+        }
+        
+        // Save trips to localStorage
+        function saveTrips(trips) {
+            localStorage.setItem('mileageTrips', JSON.stringify(trips));
+        }
+        
+        // Display trips
+        function displayTrips() {
+            const trips = loadTrips();
+            const tripList = document.getElementById('tripList');
+            
+            if (trips.length === 0) {
+                tripList.innerHTML = '<div class="empty-state">No trips logged yet</div>';
+                return;
+            }
+            
+            // Set default starting odometer to most recent ending odometer
+            if (trips.length > 0) {
+                document.getElementById('startMiles').value = trips[0].endMiles;
+            }
+            
+            tripList.innerHTML = trips.map((trip, index) => {
+                const miles = (trip.endMiles - trip.startMiles).toFixed(1);
+                return `
+                    <div class="trip-item">
+                        <div class="trip-header">
+                            <span class="trip-date">${new Date(trip.date).toLocaleDateString()}</span>
+                            <span class="trip-miles">${miles} mi</span>
+                        </div>
+                        <div class="trip-details">
+                            ${trip.startMiles} → ${trip.endMiles} miles
+                        </div>
+                        <div class="trip-purpose">${trip.tripType || trip.purpose || 'N/A'}</div>
+                        ${trip.notes ? `<div class="trip-details" style="margin-top: 6px;">${trip.notes}</div>` : ''}
+                        <button class="delete-btn" onclick="deleteTrip(${index})">Delete</button>
+                    </div>
+                `;
+            }).join('');
+            
+            updateStats(trips);
+        }
+        
+        // Update statistics
+        function updateStats(trips) {
+            const totalTrips = trips.length;
+            const totalMiles = trips.reduce((sum, trip) => sum + (trip.endMiles - trip.startMiles), 0);
+            
+            document.getElementById('totalTrips').textContent = totalTrips;
+            document.getElementById('totalMiles').textContent = totalMiles.toFixed(1);
+        }
+        
+        // Handle form submission
+        document.getElementById('mileageForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const trip = {
+                date: document.getElementById('tripDate').value,
+                startMiles: parseFloat(document.getElementById('startMiles').value),
+                endMiles: parseFloat(document.getElementById('endMiles').value),
+                tripType: document.getElementById('tripType').value,
+                notes: document.getElementById('tripNotes').value
+            };
+            
+            if (trip.endMiles <= trip.startMiles) {
+                alert('Ending odometer must be greater than starting odometer');
+                return;
+            }
+            
+            const trips = loadTrips();
+            trips.push(trip);
+            saveTrips(trips);
+            
+            // Reset form
+            this.reset();
+            document.getElementById('tripDate').valueAsDate = new Date();
+            
+            // Set starting odometer to the ending odometer of the trip just saved
+            document.getElementById('startMiles').value = trip.endMiles;
+            
+            displayTrips();
+        });
+        
+        // Delete trip
+        function deleteTrip(index) {
+            if (confirm('Delete this trip?')) {
+                const trips = loadTrips();
+                trips.splice(index, 1);
+                saveTrips(trips);
+                displayTrips();
+            }
+        }
+        
+        // Export to CSV
+        function exportData() {
+            const trips = loadTrips();
+            if (trips.length === 0) {
+                alert('No trips to export');
+                return;
+            }
+            
+            let csv = 'Date,Start Odometer,End Odometer,Miles,Type of Trip,Notes\n';
+            trips.forEach(trip => {
+                const miles = (trip.endMiles - trip.startMiles).toFixed(1);
+                const tripType = trip.tripType || trip.purpose || 'N/A';
+                csv += `${trip.date},${trip.startMiles},${trip.endMiles},${miles},"${tripType}","${trip.notes || ''}"\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mileage-log-${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+        
+        // Initial display
+        displayTrips();
+    </script>
+</body>
+</html>
